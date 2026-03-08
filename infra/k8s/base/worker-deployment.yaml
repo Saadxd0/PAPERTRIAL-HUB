@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docuflow-worker
+  namespace: docuflow
+  labels:
+    app: docuflow-worker
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: docuflow-worker
+  template:
+    metadata:
+      labels:
+        app: docuflow-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: worker
+          image: ghcr.io/your-org/docuflow-backend:BACKEND_IMAGE_TAG
+          command:
+            - "celery"
+            - "-A"
+            - "app.worker.celery_app"
+            - "worker"
+            - "--loglevel=info"
+            - "--queues=metadata,notifications"
+            - "--concurrency=4"
+          envFrom:
+            - configMapRef:
+                name: docuflow-config
+            - secretRef:
+                name: docuflow-secrets
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          livenessProbe:
+            exec:
+              command:
+                - "celery"
+                - "-A"
+                - "app.worker.celery_app"
+                - "inspect"
+                - "ping"
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      terminationGracePeriodSeconds: 60   # Allow in-flight tasks to finish

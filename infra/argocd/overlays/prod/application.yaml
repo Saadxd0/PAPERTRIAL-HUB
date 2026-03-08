@@ -1,0 +1,25 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: docuflow-prod
+  namespace: argocd
+spec:
+  project: docuflow
+  source:
+    repoURL: https://github.com/your-org/docuflow
+    targetRevision: main     # Only deploy from main in production
+    path: infra/k8s/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: docuflow-prod
+  syncPolicy:
+    # NOTE: No automated sync in production — manual sync required
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 3
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m
+  revisionHistoryLimit: 15

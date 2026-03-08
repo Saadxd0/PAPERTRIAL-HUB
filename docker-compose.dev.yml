@@ -1,0 +1,36 @@
+# docker-compose.dev.yml — Development overrides
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Changes vs production compose:
+#  - Backend: hot reload via uvicorn --reload
+#  - Frontend: runs 'next dev' instead of built standalone
+#  - Both: source code mounted for live edits
+version: "3.9"
+
+services:
+  backend:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      DEBUG: "true"
+    volumes:
+      - ./apps/backend:/app
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      target: deps           # Only install deps, skip production build
+    command: sh -c "npm run dev"
+    environment:
+      NEXT_PUBLIC_API_URL: /api/v1
+      BACKEND_URL: http://backend:8000
+      NODE_ENV: development
+    volumes:
+      - ./apps/frontend:/app
+      - /app/node_modules    # Preserve container node_modules
+    ports:
+      - "3000:3000"
+
+  worker:
+    command: celery -A app.worker.celery_app worker --loglevel=debug -Q metadata,notifications -c 2
+    volumes:
+      - ./apps/backend:/app

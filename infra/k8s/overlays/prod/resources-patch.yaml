@@ -1,0 +1,19 @@
+# Production: higher resources and replicas
+- op: replace
+  path: /spec/replicas
+  value: 3
+  target:
+    kind: Deployment
+    name: docuflow-backend
+- op: replace
+  path: /spec/replicas
+  value: 2
+  target:
+    kind: Deployment
+    name: docuflow-frontend
+- op: replace
+  path: /spec/replicas
+  value: 3
+  target:
+    kind: Deployment
+    name: docuflow-worker

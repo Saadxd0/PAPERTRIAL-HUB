@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: docuflow
+  namespace: argocd
+spec:
+  description: DocuFlow - Document Processing Platform
+
+  sourceRepos:
+    - https://github.com/your-org/docuflow
+
+  destinations:
+    - namespace: docuflow-dev
+      server: https://kubernetes.default.svc
+    - namespace: docuflow-staging
+      server: https://kubernetes.default.svc
+    - namespace: docuflow-prod
+      server: https://kubernetes.default.svc
+
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: networking.k8s.io
+      kind: IngressClass
+
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+
+  roles:
+    - name: read-only
+      description: Read-only access
+      policies:
+        - p, proj:docuflow:read-only, applications, get, docuflow/*, allow
+    - name: deployer
+      description: Deployment access
+      policies:
+        - p, proj:docuflow:deployer, applications, sync, docuflow/*, allow
+        - p, proj:docuflow:deployer, applications, get, docuflow/*, allow

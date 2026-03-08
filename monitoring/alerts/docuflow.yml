@@ -1,0 +1,90 @@
+groups:
+  - name: docuflow.application
+    rules:
+      - alert: BackendDown
+        expr: up{job="docuflow-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "DocuFlow backend is down"
+          description: "The DocuFlow backend has been unreachable for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: |
+          rate(docuflow_http_requests_total{status_code=~"5.."}[5m])
+          /
+          rate(docuflow_http_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High HTTP 5xx error rate"
+          description: "More than 5% of HTTP requests are returning 5xx errors."
+
+      - alert: SlowAPIResponse
+        expr: histogram_quantile(0.95, rate(docuflow_http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "Slow API response time"
+          description: "P95 API response time is greater than 2 seconds."
+
+      - alert: HighDocumentRejectionRate
+        expr: |
+          rate(docuflow_workflow_transitions_total{to_status="rejected"}[1h])
+          /
+          rate(docuflow_workflow_transitions_total[1h]) > 0.3
+        for: 30m
+        labels:
+          severity: warning
+          service: workflow
+        annotations:
+          summary: "High document rejection rate"
+          description: "More than 30% of workflow transitions result in rejection."
+
+  - name: docuflow.infrastructure
+    rules:
+      - alert: PostgresDown
+        expr: up{job="postgres"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: postgres
+        annotations:
+          summary: "PostgreSQL is unreachable"
+          description: "PostgreSQL has been down for more than 1 minute."
+
+      - alert: RedisDown
+        expr: up{job="redis"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis is unreachable"
+          description: "Redis has been down for more than 1 minute."
+
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: host
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage exceeds 90%."
+
+      - alert: DiskSpaceLow
+        expr: (node_filesystem_avail_bytes / node_filesystem_size_bytes) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+          service: host
+        annotations:
+          summary: "Low disk space"
+          description: "Available disk space is below 15%."

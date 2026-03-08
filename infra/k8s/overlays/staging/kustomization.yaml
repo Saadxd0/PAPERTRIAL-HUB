@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docuflow-staging
+
+resources:
+  - ../../base
+
+namePrefix: staging-
+
+patches:
+  - path: replica-patch.yaml
+  - path: env-patch.yaml
+
+images:
+  - name: ghcr.io/your-org/docuflow-backend
+    newTag: "BACKEND_IMAGE_TAG"
+  - name: ghcr.io/your-org/docuflow-frontend
+    newTag: "FRONTEND_IMAGE_TAG"
+
+commonLabels:
+  environment: staging

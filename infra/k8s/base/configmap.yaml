@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: docuflow-config
+  namespace: docuflow
+data:
+  ENVIRONMENT: "production"
+  DEBUG: "false"
+  DATABASE_URL: "postgresql+asyncpg://docuflow:$(POSTGRES_PASSWORD)@postgres-service:5432/docuflow"
+  REDIS_URL: "redis://redis-service:6379/0"
+  CELERY_BROKER_URL: "redis://redis-service:6379/1"
+  CELERY_RESULT_BACKEND: "redis://redis-service:6379/2"
+  MINIO_ENDPOINT: "minio-service:9000"
+  MINIO_BUCKET_NAME: "docuflow-documents"
+  MINIO_SECURE: "false"
+  ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+  REFRESH_TOKEN_EXPIRE_DAYS: "7"
+  MAX_UPLOAD_SIZE_MB: "50"

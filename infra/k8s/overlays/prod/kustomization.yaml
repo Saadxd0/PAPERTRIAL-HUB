@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docuflow-prod
+
+resources:
+  - ../../base
+
+images:
+  - name: ghcr.io/your-org/docuflow-backend
+    newTag: "BACKEND_IMAGE_TAG"
+  - name: ghcr.io/your-org/docuflow-frontend
+    newTag: "FRONTEND_IMAGE_TAG"
+
+patches:
+  - path: resources-patch.yaml
+
+commonLabels:
+  environment: production
