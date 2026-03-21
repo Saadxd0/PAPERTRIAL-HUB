@@ -390,7 +390,7 @@ docuflow/
 
 | Feature | Description |
 |---------|-------------|
-| OCR / AI extraction | Replace rule-based extractor with Tesseract or GPT-4 Vision |
+| OCR / AI extraction | Replace rule-based extractor with Tesseract or Transformer/ GPT vision 4 |
 | Email notifications | Wire SMTP/SendGrid to Celery task stub |
 | Document versioning | File revision history |
 | Digital signatures | DocuSign / OpenSign integration |
